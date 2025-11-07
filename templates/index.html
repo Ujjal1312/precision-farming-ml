@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Precision Farming AI Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .results {
+            display: none;
+        }
+        
+        .results.show {
+            display: block;
+        }
+        
+        .result-item {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .result-item h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+        
+        .result-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .result-unit {
+            font-size: 0.9em;
+            color: #666;
+            margin-left: 5px;
+        }
+        
+        .recommendations {
+            margin-top: 20px;
+        }
+        
+        .recommendation-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .recommendation-item strong {
+            color: #667eea;
+            font-size: 1.1em;
+        }
+        
+        .confidence-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #c33;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌾 Precision Farming AI Tool</h1>
+            <p>ML-Powered Yield, Crop & Profit Predictions</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- Input Form -->
+            <div class="card">
+                <h2>Farm Input Data</h2>
+                <form id="farmForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="temperature">Temperature (°C)</label>
+                            <input type="number" id="temperature" step="0.1" required min="10" max="40" value="25">
+                        </div>
+                        <div class="form-group">
+                            <label for="rainfall">Rainfall (mm/year)</label>
+                            <input type="number" id="rainfall" step="1" required min="300" max="2200" value="800">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="humidity">Humidity (%)</label>
+                            <input type="number" id="humidity" step="0.1" required min="40" max="90" value="65">
+                        </div>
+                        <div class="form-group">
+                            <label for="ph_level">Soil pH Level</label>
+                            <input type="number" id="ph_level" step="0.1" required min="4.5" max="9" value="6.5">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nitrogen">Nitrogen (kg/ha)</label>
+                            <input type="number" id="nitrogen" step="0.1" required min="20" max="100" value="60">
+                        </div>
+                        <div class="form-group">
+                            <label for="phosphorus">Phosphorus (kg/ha)</label>
+                            <input type="number" id="phosphorus" step="0.1" required min="10" max="60" value="35">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="potassium">Potassium (kg/ha)</label>
+                            <input type="number" id="potassium" step="0.1" required min="20" max="80" value="50">
+                        </div>
+                        <div class="form-group">
+                            <label for="irrigation">Irrigation</label>
+                            <select id="irrigation" required>
+                                <option value="1">Yes</option>
+                                <option value="0">No</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fertilizer_usage">Fertilizer (kg/ha)</label>
+                            <input type="number" id="fertilizer_usage" step="0.1" required min="50" max="300" value="150">
+                        </div>
+                        <div class="form-group">
+                            <label for="pesticide_usage">Pesticide (L/ha)</label>
+                            <input type="number" id="pesticide_usage" step="0.1" required min="1" max="15" value="5">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="farm_size">Farm Size (hectares)</label>
+                            <input type="number" id="farm_size" step="0.1" required min="1" max="50" value="10">
+                        </div>
+                        <div class="form-group">
+                            <label for="soil_type">Soil Type</label>
+                            <select id="soil_type" required>
+                                <option value="Loamy">Loamy</option>
+                                <option value="Clay">Clay</option>
+                                <option value="Sandy">Sandy</option>
+                                <option value="Silt">Silt</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="crop_type">Crop Type</label>
+                        <select id="crop_type" required>
+                            <option value="Wheat">Wheat</option>
+                            <option value="Rice">Rice</option>
+                            <option value="Corn">Corn</option>
+                            <option value="Soybean">Soybean</option>
+                            <option value="Cotton">Cotton</option>
+                            <option value="Barley">Barley</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn">🔮 Predict Results</button>
+                </form>
+            </div>
+            
+            <!-- Results -->
+            <div class="card">
+                <h2>Prediction Results</h2>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 15px;">Analyzing farm data...</p>
+                </div>
+                
+                <div class="results" id="results">
+                    <div class="result-item">
+                        <h3>📊 Predicted Yield</h3>
+                        <div class="result-value">
+                            <span id="yieldValue">-</span>
+                            <span class="result-unit">tons/hectare</span>
+                        </div>
+                        <p style="margin-top: 10px; color: #666;">
+                            Total: <strong id="totalYield">-</strong> tons
+                        </p>
+                    </div>
+                    
+                    <div class="result-item">
+                        <h3>💰 Expected Profit</h3>
+                        <div class="result-value" style="color: #27ae60;">
+                            $<span id="profitValue">-</span>
+                            <span class="result-unit">/hectare</span>
+                        </div>
+                        <p style="margin-top: 10px; color: #666;">
+                            Total: <strong id="totalProfit">-</strong>
+                        </p>
+                    </div>
+                    
+                    <div class="recommendations">
+                        <h3>🎯 Recommended Crops</h3>
+                        <div id="recommendationsList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('farmForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('results').classList.remove('show');
+            
+            // Collect form data
+            const formData = {
+                temperature: document.getElementById('temperature').value,
+                rainfall: document.getElementById('rainfall').value,
+                humidity: document.getElementById('humidity').value,
+                ph_level: document.getElementById('ph_level').value,
+                nitrogen: document.getElementById('nitrogen').value,
+                phosphorus: document.getElementById('phosphorus').value,
+                potassium: document.getElementById('potassium').value,
+                irrigation: document.getElementById('irrigation').value,
+                fertilizer_usage: document.getElementById('fertilizer_usage').value,
+                pesticide_usage: document.getElementById('pesticide_usage').value,
+                farm_size: document.getElementById('farm_size').value,
+                crop_type: document.getElementById('crop_type').value,
+                soil_type: document.getElementById('soil_type').value
+            };
+            
+            try {
+                // Make prediction request
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Update results
+                    const predictions = result.predictions;
+                    
+                    document.getElementById('yieldValue').textContent = predictions.yield_per_hectare;
+                    document.getElementById('totalYield').textContent = predictions.total_yield;
+                    document.getElementById('profitValue').textContent = predictions.profit_per_hectare.toFixed(2);
+                    document.getElementById('totalProfit').textContent = '$' + predictions.total_profit.toFixed(2);
+                    
+                    // Update recommendations
+                    const recList = document.getElementById('recommendationsList');
+                    recList.innerHTML = '';
+                    
+                    predictions.recommended_crops.forEach((rec, index) => {
+                        const recDiv = document.createElement('div');
+                        recDiv.className = 'recommendation-item';
+                        recDiv.innerHTML = `
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <strong>${index + 1}. ${rec.crop}</strong>
+                                <span style="color: #666;">${rec.confidence.toFixed(1)}% match</span>
+                            </div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: ${rec.confidence}%"></div>
+                            </div>
+                        `;
+                        recList.appendChild(recDiv);
+                    });
+                    
+                    // Show results
+                    document.getElementById('loading').classList.remove('show');
+                    document.getElementById('results').classList.add('show');
+                } else {
+                    alert('Error: ' + result.error);
+                    document.getElementById('loading').classList.remove('show');
+                }
+            } catch (error) {
+                alert('Error making prediction: ' + error.message);
+                document.getElementById('loading').classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
